@@ -633,6 +633,7 @@ kbd.k { display: inline-block; font-family: var(--mono); font-size: 12px; backgr
 .preview-bar { display: flex; align-items: center; gap: 18px; padding: 0 28px; }
 .preview-progress { flex: 1; height: 3px; background: var(--bg-4); border-radius: 3px; overflow: hidden; }
 .preview-progress span { display: block; height: 100%; width: 0; background: var(--accent); }
+.export-progress { height: 6px; margin: 18px 0 10px; }
 
 /* ==========================================================================
    RESPONSIVE

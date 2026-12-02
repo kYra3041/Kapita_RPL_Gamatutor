@@ -326,6 +326,16 @@
   </div>
 
   <dialog id="dialog" class="dialog"></dialog>
+  <dialog id="exportDialog" class="dialog" aria-labelledby="exportTitle">
+    <div class="dlg-head"><h3 id="exportTitle">Exporting video</h3></div>
+    <div class="dlg-body">
+      <p>Rendering every frame at the project's resolution. This takes as long as the animation. Keep this tab visible; the export pauses if you switch away.</p>
+      <div id="exportTrack" class="preview-progress export-progress" role="progressbar" aria-label="Export progress" aria-valuemin="0" aria-valuemax="100"><span id="exportBar"></span></div>
+      <p id="exportStatus" class="mono"></p>
+    </div>
+    <div class="dlg-foot"><button id="exportCancel" class="btn btn-ghost">Cancel</button></div>
+  </dialog>
+  <canvas id="exportCanvas" hidden></canvas>
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <input type="file" id="fileInput" accept="image/*,.svg" multiple hidden>
