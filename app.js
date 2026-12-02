@@ -46,7 +46,7 @@ function makeEasings() {
 
 function valueAt(o, prop, t, E) {
   const k = o.keys[prop];
-  if (!k || !k.length) return o.base[prop];
+  if (!k || !k.length) return prop === "skew" && !o.base.skew ? [0, 0] : o.base[prop];
   if (t <= k[0].t) return k[0].v;
   const last = k[k.length - 1];
   if (t >= last.t) return last.v;
@@ -72,6 +72,9 @@ function buildEl(o, doc, assets) {
   } else if (o.type === "ellipse") {
     s = doc.createElementNS(NS, "ellipse");
     s.setAttribute("rx", o.w / 2); s.setAttribute("ry", o.h / 2);
+  } else if (o.type === "polygon") {
+    s = doc.createElementNS(NS, "polygon");
+    s.setAttribute("points", (o.points || []).map((p) => p[0] + "," + p[1]).join(" "));
   } else if (o.type === "text") {
     s = doc.createElementNS(NS, "text");
     s.textContent = o.text;
@@ -96,7 +99,16 @@ function buildEl(o, doc, assets) {
     s.setAttribute("width", o.w); s.setAttribute("height", o.h);
     s.setAttribute("preserveAspectRatio", "none");
   }
-  if (o.type === "rect" || o.type === "ellipse" || o.type === "text") s.setAttribute("fill", o.fill);
+  if (o.type === "text") s.setAttribute("fill", o.fill);
+  if (o.type === "rect" || o.type === "ellipse" || o.type === "polygon") {
+    s.setAttribute("fill", o.noFill ? "none" : o.fill);
+    s.setAttribute("fill-opacity", o.fillOpacity == null ? 1 : o.fillOpacity);
+    if (o.strokeWidth > 0) {
+      s.setAttribute("stroke", o.stroke || "#FFFFFF");
+      s.setAttribute("stroke-width", o.strokeWidth);
+      if (o.type === "polygon") s.setAttribute("stroke-linejoin", "round");
+    }
+  }
   g.appendChild(s);
   return g;
 }
@@ -105,8 +117,13 @@ function applyObj(g, o, t, E) {
   const p = valueAt(o, "position", t, E);
   const s = valueAt(o, "scale", t, E);
   const r = valueAt(o, "rotation", t, E);
+  const k = valueAt(o, "skew", t, E);
   const op = valueAt(o, "opacity", t, E);
-  g.setAttribute("transform", "translate(" + p[0] + " " + p[1] + ") rotate(" + r + ") scale(" + s + ")");
+  const v = o.pivot || [0, 0];
+  // Applied to the geometry right to left, around the pivot: scale, skew X, skew Y, rotate.
+  // Each skew is a separate pure shear (determinant 1), so skewing never changes the area.
+  g.setAttribute("transform", "translate(" + (p[0] + v[0]) + " " + (p[1] + v[1]) + ") rotate(" + r + ")" +
+    " skewY(" + k[1] + ") skewX(" + k[0] + ") scale(" + s + ") translate(" + -v[0] + " " + -v[1] + ")");
   g.setAttribute("opacity", Math.max(0, Math.min(1, op)));
   g.style.display = o.visible === false ? "none" : "";
 }
@@ -133,6 +150,7 @@ const ICONS = {
   pencil: '<path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
   square: '<rect x="3.5" y="3.5" width="17" height="17" rx="1"/>',
   circle: '<circle cx="12" cy="12" r="9"/>',
+  polygon: '<path d="M12 3.5 21 10l-3.5 10.5h-11L3 10z"/>',
   type: '<path d="M5 4h14"/><path d="M12 4v16"/><path d="M8.5 20h7"/>',
   hand: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
   download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
@@ -168,8 +186,9 @@ function icon(name, cls = "") {
 function hydrateIcons(root = document) {
   $$("i[data-icon]", root).forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 }
-const TYPE_ICON = { rect: "square", ellipse: "circle", text: "type", path: "squiggle", image: "image" };
-const TYPE_LABEL = { rect: "Rect", ellipse: "Circle", text: "Text", path: "Path", image: "Image" };
+const TYPE_ICON = { rect: "square", ellipse: "circle", polygon: "polygon", text: "type", path: "squiggle", image: "image" };
+const TYPE_LABEL = { rect: "Rect", ellipse: "Circle", polygon: "Polygon", text: "Text", path: "Path", image: "Image" };
+const isShape = (o) => o.type === "rect" || o.type === "ellipse" || o.type === "polygon";
 
 function fmtTC(t, fps) {
   const total = Math.round(t * fps);
@@ -196,8 +215,10 @@ EASE_FAMILIES.forEach((f) => {
   EASE_OPTIONS.push(["easeIn" + f, "Ease in · " + f], ["easeOut" + f, "Ease out · " + f], ["easeInOut" + f, "Ease in-out · " + f]);
 });
 const easeLabel = (e) => (EASE_OPTIONS.find((x) => x[0] === e) || ["", "Linear"])[1];
-const PROP_ORDER = ["position", "scale", "rotation", "opacity"];
-const PROP_LABEL = { position: "Position", scale: "Scale", rotation: "Rotation", opacity: "Opacity" };
+const PROP_ORDER = ["position", "scale", "rotation", "skew", "opacity"];
+const PROP_LABEL = { position: "Position", scale: "Scale", rotation: "Rotation", skew: "Skew", opacity: "Opacity" };
+const MAX_SKEW = 89; // degrees; a shear of 90° is infinite
+const TL_MIN_PPS = 10, TL_MAX_PPS = 1200;
 const STORE_KEY = "gamatutor.project.v1";
 const PREF_KEY = "gamatutor.prefs.v1";
 
@@ -208,7 +229,7 @@ const ui = {
   pps: 300, autoKey: false, loop: false, playing: false, anim: null, raf: 0,
   rightTab: "object", leftTab: "layers", sceneOpen: true, collapsed: {},
   fill: "#FF896C", played: false, spaceDown: false, spacePanned: false,
-  lastSaved: 0, lastNudge: 0, pendingSnap: null,
+  lastSaved: 0, lastNudge: 0, pendingSnap: null, poly: null,
 };
 const prefs = Object.assign({ onboardHidden: false }, JSON.parse(localStorage.getItem(PREF_KEY) || "{}"));
 const savePrefs = () => localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
@@ -299,6 +320,27 @@ function loadSaved() {
     const p = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     return p && Array.isArray(p.objects) ? p : null;
   } catch { return null; }
+}
+
+/* Fill in fields that older gamatutor.project.v1 saves don't have. */
+function normalizeProject(p) {
+  p.assets = p.assets || [];
+  p.counters = p.counters || {};
+  p.objects.forEach((o) => {
+    o.base = o.base || {};
+    o.keys = o.keys || {};
+    o.base.skew = o.base.skew || [0, 0];
+    o.pivot = o.pivot || [0, 0];
+    PROP_ORDER.forEach((k) => { o.keys[k] = o.keys[k] || []; });
+    if (o.type === "polygon") o.points = o.points || [];
+    if (isShape(o)) {
+      o.stroke = o.stroke || "#FFFFFF";
+      o.strokeWidth = o.strokeWidth || 0;
+      o.fillOpacity = o.fillOpacity == null ? 1 : o.fillOpacity;
+      o.noFill = !!o.noFill;
+    }
+  });
+  return p;
 }
 
 /* ============================ 4. SETUP =================================== */
@@ -398,9 +440,7 @@ function startHeroAnimation() {
 /* ========================= 5. EDITOR — STAGE ============================= */
 function startEditor(project, { fresh = false } = {}) {
   stop();
-  P = project;
-  P.assets = P.assets || [];
-  P.counters = P.counters || {};
+  P = normalizeProject(project);
   Object.assign(ui, { now: 0, selId: null, selKey: null, played: false, fit: true, collapsed: {} });
   undoStack.length = 0; redoStack.length = 0;
   $("setup").classList.add("hidden");
@@ -435,6 +475,7 @@ function applyStageSettings() {
 }
 
 function rebuildStage() {
+  cancelPolygon();
   svg.innerHTML = "";
   els.clear();
   bgRect = document.createElementNS(NS, "rect");
@@ -474,7 +515,7 @@ function toSvg(cx, cy) {
 
 function updateSelection() {
   if (!selLayer) return;
-  $$(".sel-box, .sel-handle", selLayer).forEach((n) => n.remove());
+  $$(".sel-box, .sel-handle, .sel-pivot", selLayer).forEach((n) => n.remove());
   const o = selObj();
   if (!o || o.visible === false) return;
   const g = els.get(o.id);
@@ -496,6 +537,17 @@ function updateSelection() {
     hd.setAttribute("width", hs); hd.setAttribute("height", hs);
     selLayer.appendChild(hd);
   });
+  const [px, py] = pivotPoint(o);
+  const arm = 9 / ui.zoom, rad = arm / 2;
+  const mark = document.createElementNS(NS, "path");
+  mark.setAttribute("class", "sel-pivot");
+  mark.setAttribute("d", `M${px - arm} ${py}H${px + arm}M${px} ${py - arm}V${py + arm}M${px - rad} ${py}a${rad} ${rad} 0 1 0 ${arm} 0a${rad} ${rad} 0 1 0 ${-arm} 0`);
+  selLayer.appendChild(mark);
+}
+/* Where the pivot sits on the stage at the playhead (the fixed point of rotate/skew/scale). */
+function pivotPoint(o) {
+  const p = cur(o, "position");
+  return [p[0] + o.pivot[0], p[1] + o.pivot[1]];
 }
 
 /* ---- view: zoom & pan ---- */
@@ -528,6 +580,7 @@ function zoomTo(z, cx, cy) {
 
 /* ---- tools ---- */
 function setTool(t) {
+  if (t !== "polygon") cancelPolygon();
   ui.tool = t;
   $$(".tool[data-tool]").forEach((b) => b.classList.toggle("is-active", b.dataset.tool === t));
   $("viewport").dataset.tool = t;
@@ -540,6 +593,7 @@ function updateHint() {
     pen: "Drag to draw a freehand path",
     rect: "Click or drag to draw a rectangle<span class=sep>•</span>Esc to cancel",
     ellipse: "Click or drag to draw an ellipse<span class=sep>•</span>Esc to cancel",
+    polygon: "Click to add points<span class=sep>•</span>Enter, double-click or click the first point to close<span class=sep>•</span>Esc to cancel",
     text: "Click on the stage to add text",
     hand: "Drag to pan<span class=sep>•</span>Ctrl + scroll to zoom",
   };
@@ -554,10 +608,10 @@ function makeObj(type, x, y, extra = {}) {
   return Object.assign({
     id: uid(), type,
     name: `${TYPE_LABEL[type]} ${String(P.counters[type]).padStart(2, "0")}`,
-    visible: true, fill: ui.fill, w: s, h: s, ease: DEFAULT_EASE,
-    base: { position: [round(x), round(y)], scale: 1, rotation: 0, opacity: 1 },
-    keys: { position: [], scale: [], rotation: [], opacity: [] },
-  }, extra);
+    visible: true, fill: ui.fill, w: s, h: s, ease: DEFAULT_EASE, pivot: [0, 0],
+    base: { position: [round(x), round(y)], scale: 1, rotation: 0, skew: [0, 0], opacity: 1 },
+    keys: { position: [], scale: [], rotation: [], skew: [], opacity: [] },
+  }, isShape({ type }) ? { stroke: "#FFFFFF", strokeWidth: 0, fillOpacity: 1, noFill: false } : {}, extra);
 }
 function addObject(o, { silentCheckpoint = false } = {}) {
   if (!silentCheckpoint) checkpoint();
@@ -575,8 +629,56 @@ function addShapeAtCenter(type) {
   stop();
   const cx = P.w / 2, cy = P.h / 2;
   if (type === "text") addObject(makeObj("text", cx, cy, { text: "Hello", fontSize: Math.round(Math.min(P.w, P.h) * 0.1), w: 0, h: 0 }));
-  else addObject(makeObj(type, cx, cy));
+  else if (type === "polygon") {
+    const h = defaultSize() / 2;
+    addObject(makeObj(type, cx, cy, { points: [[-h, -h], [h, h], [-h, h]] }));
+  } else addObject(makeObj(type, cx, cy));
   setTool("select");
+}
+
+/* ---- polygon tool: click points, then close ---- */
+function polygonClick(e) {
+  e.preventDefault();
+  const p = toSvg(e.clientX, e.clientY);
+  if (!ui.poly) {
+    const el = document.createElementNS(NS, "path");
+    el.setAttribute("class", "draw-preview");
+    selLayer.appendChild(el);
+    ui.poly = { pts: [], el };
+  }
+  const pts = ui.poly.pts;
+  const near = (q) => q && Math.hypot(p.x - q[0], p.y - q[1]) * ui.zoom < 8;
+  if (pts.length >= 3 && near(pts[0])) return finishPolygon();
+  if (!near(pts[pts.length - 1])) pts.push([round(p.x), round(p.y)]); // skips the 2nd click of a double-click
+  drawPolygonPreview(p);
+}
+function drawPolygonPreview(cursor) {
+  if (!ui.poly) return;
+  const pts = ui.poly.pts.map((q) => q.join(" "));
+  if (cursor) pts.push(`${cursor.x} ${cursor.y}`);
+  ui.poly.el.setAttribute("d", pts.length ? "M" + pts.join("L") : "");
+}
+function finishPolygon() {
+  if (!ui.poly) return;
+  const pts = ui.poly.pts;
+  if (pts.length < 3) return toast("A polygon needs at least 3 points");
+  cancelPolygon();
+  const b = bounds(pts);
+  const cx = round(b.x + b.w / 2, 2), cy = round(b.y + b.h / 2, 2);
+  const o = makeObj("polygon", cx, cy, { points: pts.map((q) => [round(q[0] - cx, 2), round(q[1] - cy, 2)]), w: round(b.w), h: round(b.h) });
+  o.base.position = [cx, cy];
+  addObject(o);
+  setTool("select");
+}
+function cancelPolygon() {
+  if (!ui.poly) return;
+  ui.poly.el.remove();
+  ui.poly = null;
+}
+function bounds(pts) {
+  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
 function initStage() {
@@ -598,6 +700,7 @@ function initStage() {
     }
     if (ui.tool === "rect" || ui.tool === "ellipse") return startDrawShape(e, ui.tool);
     if (ui.tool === "pen") return startPen(e);
+    if (ui.tool === "polygon") return polygonClick(e);
     if (ui.tool === "text") {
       const p = toSvg(e.clientX, e.clientY);
       addObject(makeObj("text", p.x, p.y, { text: "Hello", fontSize: Math.round(Math.min(P.w, P.h) * 0.1), w: 0, h: 0 }));
@@ -606,7 +709,10 @@ function initStage() {
     }
   });
 
+  vp.addEventListener("mousemove", (e) => { if (ui.poly) drawPolygonPreview(toSvg(e.clientX, e.clientY)); });
+
   vp.addEventListener("dblclick", (e) => {
+    if (ui.tool === "polygon") return finishPolygon();
     const g = e.target.closest("g[data-id]");
     if (!g) return;
     const o = P.objects.find((x) => x.id === g.dataset.id);
@@ -685,13 +791,13 @@ function startScale(e) {
   e.preventDefault();
   const o = selObj();
   checkpoint();
-  const c = cur(o, "position");
+  const [cx, cy] = pivotPoint(o);
   const s0 = cur(o, "scale");
   const p = toSvg(e.clientX, e.clientY);
-  const d0 = Math.hypot(p.x - c[0], p.y - c[1]) || 1;
+  const d0 = Math.hypot(p.x - cx, p.y - cy) || 1;
   dragLoop((ev) => {
     const q = toSvg(ev.clientX, ev.clientY);
-    const d = Math.hypot(q.x - c[0], q.y - c[1]);
+    const d = Math.hypot(q.x - cx, q.y - cy);
     setProp(o, "scale", Math.max(0.01, round(s0 * d / d0, 3)));
     updateStage(); syncProps(); scheduleTimeline();
   }, () => { dropNoopCheckpoint(); renderTimeline(); markDirty(); });
@@ -962,6 +1068,8 @@ function addMenuItems() {
   return [
     { label: "Rectangle", icon: "square", kbd: "R", action: () => addShapeAtCenter("rect") },
     { label: "Ellipse", icon: "circle", kbd: "O", action: () => addShapeAtCenter("ellipse") },
+    { label: "Triangle (polygon)", icon: "polygon", action: () => addShapeAtCenter("polygon") },
+    { label: "Draw polygon", icon: "polygon", kbd: "G", action: () => setTool("polygon") },
     { label: "Text", icon: "type", kbd: "T", action: () => addShapeAtCenter("text") },
     { label: "Draw with pen", icon: "pencil", kbd: "P", action: () => setTool("pen") },
     "sep",
@@ -1109,6 +1217,18 @@ function objPanelHTML(o) {
         <div class="rp-field full"><textarea class="rp-textarea" data-f="text" spellcheck="false"></textarea></div>
         ${unitField("fontSize", "Font size", "px")}</div>` : "";
   const pathFields = o.type === "path" ? `<div class="rp-section">Stroke</div><div class="rp-grid">${unitField("strokeWidth", "Width", "px")}</div>` : "";
+  const pointFields = o.type === "polygon"
+    ? `<div class="rp-section">Points</div><div class="rp-grid"><div class="rp-field full">
+        <textarea class="rp-textarea rp-points" data-f="points" spellcheck="false" aria-label="Polygon points, one x, y pair per line"></textarea>
+        <span class="rp-note" style="margin:0">One “x, y” per line, relative to the object's position.</span></div></div>` : "";
+  const shapeFields = isShape(o)
+    ? `<label class="rp-check"><input type="checkbox" data-f="noFill"> No fill</label>
+       <div class="rp-opacity" style="margin-bottom:24px">Fill opacity <span class="val" data-out="fillOpacity">100%</span>
+         <input type="range" min="0" max="100" step="1" data-f="fillOpacity" aria-label="Fill opacity"></div>
+       <span class="rp-label" style="margin-bottom:12px">Stroke</span>
+       <div class="rp-color"><label class="swatch"><input type="color" data-f="stroke"><span data-swatch="stroke"></span></label>
+       <input class="hex-input" data-f="strokehex" maxlength="7" spellcheck="false" aria-label="Stroke hex color"></div>
+       <div class="rp-grid">${unitField("strokeWidth", "Stroke width", "px")}</div>` : "";
   const fill = o.type !== "image"
     ? `<span class="rp-label" style="margin-bottom:12px">${o.type === "path" ? "Stroke color" : "Fill"}</span>
        <div class="rp-color"><label class="swatch"><input type="color" data-f="fill"><span data-swatch="fill"></span></label>
@@ -1122,9 +1242,15 @@ function objPanelHTML(o) {
       ${unitField("y", "Position Y", "", { key: "position" })}
       ${unitField("scale", "Scale", "%", { key: "scale" })}
       ${unitField("rotation", "Rotation", "°", { key: "rotation" })}
+      ${unitField("skewX", "Skew X", "°", { key: "skew" })}
+      ${unitField("skewY", "Skew Y", "°", { key: "skew" })}
+      ${unitField("pivotX", "Pivot X", "px")}
+      ${unitField("pivotY", "Pivot Y", "px")}
+      <div class="rp-field full"><div class="rp-select"><select data-f="pivotPreset" aria-label="Move pivot to"></select></div>
+        <span class="rp-note" style="margin:0">Pivot is measured from the object's position. Rotation, scale and skew happen around it.</span></div>
     </div>
-    ${sizeFields}${textFields}${pathFields}
-    ${fill}
+    ${sizeFields}${pointFields}${textFields}${pathFields}
+    ${fill}${shapeFields}
     <div class="rp-opacity">Opacity <span class="val" data-out="opacity">100%</span>
       <button class="kf-btn" data-key="opacity" title="Toggle Opacity keyframe at playhead">${icon("diamond")}</button>
       <input type="range" min="0" max="100" step="1" data-f="opacity" aria-label="Opacity"></div>
@@ -1169,6 +1295,7 @@ function fmtVal(p, v) {
   if (p === "position") return `${round(v[0])}, ${round(v[1])}`;
   if (p === "scale") return `${round(v * 100)}%`;
   if (p === "rotation") return `${round(v)}°`;
+  if (p === "skew") return `${round(v[0])}°, ${round(v[1])}°`;
   return `${Math.round(v * 100)}%`;
 }
 
@@ -1211,6 +1338,26 @@ function syncProps() {
   set("x", round(p[0])); set("y", round(p[1]));
   set("scale", round(cur(o, "scale") * 100));
   set("rotation", round(cur(o, "rotation")));
+  const skew = cur(o, "skew");
+  set("skewX", round(skew[0], 2)); set("skewY", round(skew[1], 2));
+  set("pivotX", round(o.pivot[0], 3)); set("pivotY", round(o.pivot[1], 3));
+  const preset = el.querySelector('[data-f="pivotPreset"]');
+  if (preset && preset !== active) {
+    preset.innerHTML = '<option value="">Move pivot to…</option>' +
+      pivotChoices(o).map((c, i) => `<option value="${i}">${c[0]}</option>`).join("");
+  }
+  if (isShape(o)) {
+    const nf = el.querySelector('[data-f="noFill"]');
+    if (nf) nf.checked = o.noFill;
+    const fo = Math.round(o.fillOpacity * 100);
+    set("fillOpacity", fo);
+    const foOut = el.querySelector('[data-out="fillOpacity"]');
+    if (foOut) foOut.textContent = fo + "%";
+    set("stroke", o.stroke.toLowerCase()); set("strokehex", o.stroke);
+    const ssw = el.querySelector('[data-swatch="stroke"]');
+    if (ssw) ssw.style.background = o.stroke;
+  }
+  if (o.type === "polygon") set("points", o.points.map((q) => `${round(q[0], 3)}, ${round(q[1], 3)}`).join("\n"));
   const op = Math.round(cur(o, "opacity") * 100);
   set("opacity", op);
   const out = el.querySelector('[data-out="opacity"]');
@@ -1261,7 +1408,7 @@ function initPropsPanel() {
     const f = e.target.dataset.f;
     if (!f) return;
     if (!ui.pendingSnap) ui.pendingSnap = snapshot();
-    applyField(f, e.target.value);
+    applyField(f, e.target.type === "checkbox" ? e.target.checked : e.target.value);
     commitPending();
   });
   el.addEventListener("keydown", (e) => {
@@ -1318,16 +1465,59 @@ function applyField(f, raw) {
     }
     case "scale": if (!isNaN(v)) setProp(o, "scale", v / 100); break;
     case "rotation": if (!isNaN(v)) setProp(o, "rotation", v); break;
+    case "skewX": case "skewY": {
+      if (isNaN(v)) break;
+      const k = cur(o, "skew").slice();
+      k[f === "skewX" ? 0 : 1] = clamp(v, -MAX_SKEW, MAX_SKEW);
+      setProp(o, "skew", k); break;
+    }
+    case "pivotX": case "pivotY": if (!isNaN(v)) o.pivot[f === "pivotX" ? 0 : 1] = v; break;
+    case "pivotPreset": {
+      const c = raw !== "" && pivotChoices(o)[+raw];
+      if (c) o.pivot = [c[1], c[2]];
+      $("propsPanel").querySelector('[data-f="pivotPreset"]').blur();
+      break;
+    }
+    case "points": {
+      const pts = parsePoints(raw);
+      if (!pts) { toast("Enter at least 3 points, one “x, y” per line"); break; }
+      const b = bounds(pts);
+      Object.assign(o, { points: pts, w: round(b.w), h: round(b.h) });
+      refreshObjEl(o); break;
+    }
+    case "noFill":
+      o.noFill = !!raw;
+      if (o.noFill && !o.strokeWidth) o.strokeWidth = 4; // otherwise the shape would vanish
+      refreshObjEl(o); break;
+    case "fillOpacity": if (!isNaN(v)) { o.fillOpacity = clamp(v / 100, 0, 1); refreshObjEl(o); } break;
+    case "stroke": o.stroke = normHex(raw); refreshObjEl(o); break;
+    case "strokehex": if (isHex(raw)) { o.stroke = normHex(raw); refreshObjEl(o); } break;
     case "opacity": if (!isNaN(v)) setProp(o, "opacity", clamp(v / 100, 0, 1)); break;
     case "fill": o.fill = normHex(raw); refreshObjEl(o); break;
     case "fillhex": if (isHex(raw)) { o.fill = normHex(raw); refreshObjEl(o); } break;
     case "w": case "h": case "radius": case "fontSize": case "strokeWidth":
-      if (!isNaN(v)) { o[f] = Math.max(f === "radius" ? 0 : 1, v); refreshObjEl(o); } break;
+      if (!isNaN(v)) { o[f] = Math.max(f === "radius" || (f === "strokeWidth" && isShape(o)) ? 0 : 1, v); refreshObjEl(o); } break;
     case "text": o.text = raw || " "; refreshObjEl(o); break;
     case "ease": setEase(o, raw); break;
   }
   updateStage(); syncProps(); renderTimeline();
   if (f === "name") renderTimeline();
+}
+
+function parsePoints(raw) {
+  const lines = String(raw).split(/[\n;]+/).map((l) => l.trim()).filter(Boolean);
+  const pts = lines.map((l) => l.split(/[\s,]+/).filter(Boolean).map(Number));
+  return pts.length >= 3 && pts.every((q) => q.length === 2 && q.every(Number.isFinite)) ? pts : null;
+}
+/* [label, x, y] in the object's own coordinates */
+function pivotChoices(o) {
+  const g = els.get(o.id);
+  if (!g) return [["Centre", 0, 0]];
+  const b = g.firstChild.getBBox();
+  const x2 = b.x + b.width, y2 = b.y + b.height;
+  const list = [["Centre", 0, 0], ["Top left", b.x, b.y], ["Top right", x2, b.y], ["Bottom left", b.x, y2], ["Bottom right", x2, y2]];
+  if (o.type === "polygon") o.points.forEach((q, i) => list.push([`Point ${i + 1}`, q[0], q[1]]));
+  return list;
 }
 
 function setEase(o, e) {
@@ -1353,7 +1543,7 @@ function applyProjectField(f, raw) {
       P.dur = snap(t) || 1 / P.fps;
       ui.now = Math.min(ui.now, P.dur);
       applyStageSettings();
-      renderTimeline();
+      setPps(fitPps());
       setTime(ui.now);
       break;
     }
@@ -1383,7 +1573,7 @@ const tToX = (t) => TL_PAD + t * ui.pps;
 
 function fitPps() {
   const avail = $("tlScroll").clientWidth - labelW() - TL_PAD * 2 - 10;
-  return clamp(Math.floor(avail / P.dur), 40, 1200);
+  return clamp(Math.floor(avail / P.dur), TL_MIN_PPS, TL_MAX_PPS);
 }
 
 function rulerStep() {
@@ -1566,7 +1756,7 @@ function initTimeline() {
 }
 
 function setPps(v) {
-  ui.pps = clamp(Math.round(v), 40, 1200);
+  ui.pps = clamp(Math.round(v), TL_MIN_PPS, TL_MAX_PPS);
   $("tlZoom").value = ui.pps;
   renderTimeline();
   updatePlayhead(true);
@@ -1831,7 +2021,8 @@ function showShortcuts() {
   dialog({
     title: "Keyboard shortcuts",
     body: `<table class="kbd-table">
-      ${rows("Tools", [["Select", "V"], ["Pen", "P"], ["Rectangle", "R"], ["Ellipse", "O"], ["Text", "T"], ["Hand / pan", "H"], ["Pan temporarily", "Hold Space"]])}
+      ${rows("Tools", [["Select", "V"], ["Pen", "P"], ["Rectangle", "R"], ["Ellipse", "O"], ["Polygon", "G"], ["Text", "T"], ["Hand / pan", "H"], ["Pan temporarily", "Hold Space"]])}
+      ${rows("Drawing a polygon", [["Close the shape", "Enter"], ["Remove last point", "Backspace"], ["Cancel", "Esc"]])}
       ${rows("Playback", [["Play / pause", "Space"], ["Previous / next frame", ", ."], ["Previous / next keyframe", "Shift+, Shift+."], ["Go to start / end", "Home End"], ["Loop", "L"]])}
       ${rows("Animate", [["Keyframe position", "K"], ["Delete keyframe / object", "Del"], ["Nudge (×10 with Shift)", "← ↑ → ↓"]])}
       ${rows("Edit & view", [["Undo / redo", "Ctrl+Z Ctrl+Shift+Z"], ["Duplicate", "Ctrl+D"], ["Bring forward / backward", "Ctrl+] Ctrl+["], ["Zoom in / out", "Ctrl+= Ctrl+-"], ["Fit stage", "Ctrl+0"], ["Save a copy", "Ctrl+S"]])}
@@ -1847,6 +2038,9 @@ function showHelp() {
       <li><b>Move it.</b> Drag the playhead to 1s, then drag the object somewhere else — a second keyframe is recorded automatically.</li>
       <li><b>Press play.</b> Hit <kbd class="k">Space</kbd>. Pick an easing under <b>Tween</b> to change how it feels.</li>
     </ol>
+    <p style="margin-bottom:12px"><b>Polygons:</b> press <kbd class="k">G</kbd>, click each corner, then press <kbd class="k">Enter</kbd>. Fine-tune the coordinates under <b>Points</b>.</p>
+    <p style="margin-bottom:12px"><b>Skew and pivot:</b> <b>Skew X/Y</b> shears an object without changing its area, and can be keyframed. <b>Pivot</b> sets the point that rotation, scale and skew happen around. Set it before animating, because moving it shifts an already transformed object.</p>
+    <p style="margin-bottom:12px"><b>Outlines:</b> rectangles, ellipses and polygons have a stroke colour and width, fill opacity and a <b>No fill</b> option.</p>
     <p>Tip: turn on <b>Auto key</b> to record keyframes for every property you touch. Export your work as a self-contained HTML page from <b>Export</b>.</p>
     <p style="margin-top:12px">Playback is powered by <a href="https://animejs.com/documentation/" target="_blank" rel="noopener">Anime.js ↗</a>.</p>`,
     actions: [{ label: "Show shortcuts", value: "keys" }, { label: "Got it", primary: true }],
@@ -2029,6 +2223,15 @@ function initKeyboard() {
     }
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
+    if (ui.poly && !mod) {
+      if (k === "enter") { e.preventDefault(); return finishPolygon(); }
+      if (k === "escape") return setTool("select");
+      if (k === "backspace" || k === "delete") {
+        e.preventDefault();
+        ui.poly.pts.pop();
+        return ui.poly.pts.length ? drawPolygonPreview() : cancelPolygon();
+      }
+    }
 
     if (mod) {
       const map = {
@@ -2056,6 +2259,7 @@ function initKeyboard() {
       case "p": setTool("pen"); break;
       case "r": setTool("rect"); break;
       case "o": case "e": setTool("ellipse"); break;
+      case "g": setTool("polygon"); break;
       case "t": setTool("text"); break;
       case "h": setTool("hand"); break;
       case "l": toggleLoop(); break;

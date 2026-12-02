@@ -184,6 +184,7 @@
         <button class="tool" data-tool="pen" title="Pen — draw freehand (P)" aria-label="Pen tool"><i data-icon="pencil"></i></button>
         <button class="tool" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle tool"><i data-icon="square"></i></button>
         <button class="tool" data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse tool"><i data-icon="circle"></i></button>
+        <button class="tool" data-tool="polygon" title="Polygon (G)" aria-label="Polygon tool"><i data-icon="polygon"></i></button>
         <button class="tool" data-tool="text" title="Text (T)" aria-label="Text tool"><i data-icon="type"></i></button>
         <button class="tool" data-tool="hand" title="Hand — pan the stage (H)" aria-label="Hand tool"><i data-icon="hand"></i></button>
         <button class="tool" id="importBtn" title="Import SVG or image (Ctrl+I)" aria-label="Import"><i data-icon="download"></i></button>
@@ -285,7 +286,7 @@
           </div>
           <div class="tl-zoom">
             <button class="icon-btn xs" id="tlZoomOut" aria-label="Zoom timeline out"><i data-icon="minus"></i></button>
-            <input type="range" id="tlZoom" min="40" max="1200" value="300" aria-label="Timeline zoom">
+            <input type="range" id="tlZoom" min="10" max="1200" value="300" aria-label="Timeline zoom">
             <button class="icon-btn xs" id="tlZoomIn" aria-label="Zoom timeline in"><i data-icon="plus"></i></button>
           </div>
         </div>

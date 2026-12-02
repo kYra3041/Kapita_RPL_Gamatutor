@@ -283,7 +283,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .panel { background: var(--bg-2); min-height: 0; display: flex; flex-direction: column; }
 
 /* Tool rail */
-.toolbar { background: var(--bg-2); display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 34px 0 18px; }
+.toolbar { min-height: 0; overflow-y: auto; scrollbar-width: none; background: var(--bg-2); display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 34px 0 18px; }
 .tool {
   width: 50px; height: 50px; display: grid; place-items: center; border-radius: var(--r);
   border: none; background: transparent; color: var(--text-2); cursor: pointer; transition: background .15s, color .15s;
@@ -378,7 +378,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 @keyframes pulse { 50% { opacity: .35; } }
 
 .viewport { position: relative; flex: 1; overflow: hidden; background: #141518; cursor: default; }
-.viewport[data-tool="rect"], .viewport[data-tool="ellipse"], .viewport[data-tool="pen"] { cursor: crosshair; }
+.viewport[data-tool="rect"], .viewport[data-tool="ellipse"], .viewport[data-tool="polygon"], .viewport[data-tool="pen"] { cursor: crosshair; }
 .viewport[data-tool="text"] { cursor: text; }
 .viewport[data-tool="hand"], .viewport.grab { cursor: grab; }
 .viewport.grabbing { cursor: grabbing !important; }
@@ -412,6 +412,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .sel-box { fill: none; stroke: var(--sel); vector-effect: non-scaling-stroke; stroke-width: 1.5; pointer-events: none; }
 .sel-handle { fill: #fff; stroke: var(--sel); vector-effect: non-scaling-stroke; stroke-width: 1.5; cursor: nwse-resize; }
 .sel-handle[data-h="ne"], .sel-handle[data-h="sw"] { cursor: nesw-resize; }
+.sel-pivot { fill: none; stroke: var(--accent); vector-effect: non-scaling-stroke; stroke-width: 1.5; pointer-events: none; }
 .draw-preview { fill: rgba(109,139,255,.12); stroke: var(--sel); stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; stroke-width: 1.5; pointer-events: none; }
 .pen-preview { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 
@@ -438,6 +439,9 @@ svg.i.fill { fill: currentColor; stroke: none; }
   color: var(--text); font: inherit; font-size: 15px; padding: 0 14px;
 }
 .rp-textarea { height: 72px; padding: 10px 14px; resize: vertical; }
+.rp-points { height: 112px; font-family: var(--mono); font-size: 13px; }
+.rp-check { display: flex; align-items: center; gap: 10px; margin: -10px 0 20px; color: var(--text-2); font-size: 14px; cursor: pointer; }
+.rp-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .rp-unit { display: flex; align-items: center; gap: 4px; }
 .rp-unit input { width: 100%; min-width: 0; background: none; border: none; color: inherit; font: inherit; padding: 0; outline: none; }
 .rp-unit span { color: var(--text-2); flex: none; }
