@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gamatutor — Animation Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       SCREEN 1 — NEW PROJECT ("Set the stage")
+       ============================================================ -->
+  <main id="setup" class="setup">
+    <section class="setup-hero" aria-hidden="false">
+      <div class="brand-row">
+        <span class="logo">gamatutor</span>
+        <span class="badge">Animation studio</span>
+      </div>
+
+      <div class="hero-copy">
+        <h1>A little idea.<br>Endless motion.</h1>
+        <p>Your next animation starts with a blank stage.</p>
+      </div>
+
+      <div class="hero-card">
+        <span class="hero-num">01</span>
+        <svg id="heroArt" viewBox="0 0 672 472" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="orbits" fill="none" stroke="#4a4b53" stroke-width="1.2">
+            <ellipse cx="300" cy="300" rx="120" ry="92"/>
+            <ellipse cx="312" cy="300" rx="150" ry="118"/>
+            <ellipse cx="324" cy="302" rx="180" ry="142"/>
+            <ellipse cx="336" cy="304" rx="208" ry="164"/>
+            <ellipse cx="348" cy="306" rx="236" ry="186"/>
+          </g>
+          <path id="heroOrbit" fill="none" stroke="none" d="M 112 302 a 212 160 0 1 0 424 0 a 212 160 0 1 0 -424 0"/>
+          <circle id="heroDot" cx="484" cy="118" r="22" fill="#c3b5ff"/>
+          <g id="heroSquareWrap">
+            <rect id="heroSquare" x="306" y="160" width="100" height="100" rx="20" fill="#d8e8a2" transform="rotate(-24 356 210)"/>
+          </g>
+          <circle id="heroCircle" cx="0" cy="0" r="65" fill="#ff896c" transform="translate(170 306)"/>
+        </svg>
+        <span class="hero-caption">Make something move</span>
+      </div>
+
+      <div class="hero-foot">
+        <p>Built for ideas in motion.</p>
+        <span>Powered by Anime.js</span>
+      </div>
+    </section>
+
+    <section class="setup-form-wrap">
+      <form id="setupForm" class="setup-form" novalidate>
+        <span class="eyebrow">New project</span>
+        <h2>Set the stage</h2>
+        <p class="lead">Choose a starting point. You can change these later.</p>
+
+        <div class="field">
+          <label for="pName">Project name</label>
+          <input id="pName" class="input" value="Untitled animation" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="field">
+          <span class="label" id="presetLabel">Canvas preset</span>
+          <div class="presets" role="radiogroup" aria-labelledby="presetLabel">
+            <button type="button" class="preset is-active" role="radio" aria-checked="true" data-w="1920" data-h="1080">
+              <span class="preset-shape landscape"></span>
+              <span class="preset-check"><i data-icon="check"></i></span>
+              <strong>Landscape</strong>
+              <span class="mono">1920 × 1080</span>
+            </button>
+            <button type="button" class="preset" role="radio" aria-checked="false" data-w="1080" data-h="1920">
+              <span class="preset-shape portrait"></span>
+              <span class="preset-check"><i data-icon="check"></i></span>
+              <strong>Portrait</strong>
+              <span class="mono">1080 × 1920</span>
+            </button>
+            <button type="button" class="preset" role="radio" aria-checked="false" data-w="1080" data-h="1080">
+              <span class="preset-shape square"></span>
+              <span class="preset-check"><i data-icon="check"></i></span>
+              <strong>Square</strong>
+              <span class="mono">1080 × 1080</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dims-row">
+          <div class="field">
+            <label for="pW">Width</label>
+            <div class="input-unit"><input id="pW" inputmode="numeric" value="1920" autocomplete="off"><span>px</span></div>
+          </div>
+          <span class="times" aria-hidden="true">×</span>
+          <div class="field">
+            <label for="pH">Height</label>
+            <div class="input-unit"><input id="pH" inputmode="numeric" value="1080" autocomplete="off"><span>px</span></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="pFps">Frame rate</label>
+            <div class="select">
+              <select id="pFps">
+                <option value="12">12 fps</option>
+                <option value="24" selected>24 fps</option>
+                <option value="25">25 fps</option>
+                <option value="30">30 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pDur">Duration</label>
+            <input id="pDur" class="input" value="00:00:05:00" autocomplete="off" spellcheck="false">
+            <small id="pFrames" class="hint">120 frames</small>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Background</span>
+          <div class="bg-row">
+            <label class="swatch" title="Pick background color">
+              <input type="color" id="pBg" value="#faf9f6">
+              <span id="pBgSwatch" style="background:#faf9f6"></span>
+            </label>
+            <input id="pBgHex" class="hex-input" value="#FAF9F6" maxlength="7" spellcheck="false" aria-label="Background hex color">
+            <div class="select compact">
+              <select id="pBgMode" aria-label="Background type">
+                <option value="solid">Solid color</option>
+                <option value="transparent">Transparent</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <p id="setupError" class="form-error" role="alert"></p>
+
+        <button class="btn btn-accent btn-block btn-lg" type="submit">Create project <i data-icon="arrowRight"></i></button>
+        <p class="foot-note">Start empty, or import SVG and images once inside.</p>
+
+        <button type="button" id="resumeBtn" class="resume hidden">
+          <span class="resume-dot"></span>
+          <span class="resume-text"><strong id="resumeName">Untitled animation</strong><small id="resumeMeta"></small></span>
+          <span class="resume-go">Continue <i data-icon="arrowRight"></i></span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       SCREEN 2 — EDITOR
+       ============================================================ -->
+  <div id="editor" class="editor hidden">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="logo sm">gamatutor</span>
+        <nav class="menubar" aria-label="Main menu">
+          <button class="menu-btn" data-menu="file">File</button>
+          <button class="menu-btn" data-menu="edit">Edit</button>
+          <button class="menu-btn" data-menu="view">View</button>
+        </nav>
+      </div>
+      <div class="tb-center">
+        <input id="projTitle" class="title-input" spellcheck="false" aria-label="Project name">
+        <span id="savedLabel" class="saved-label">Saved just now</span>
+      </div>
+      <div class="tb-right">
+        <button id="undoBtn" class="icon-btn lg" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-icon="undo"></i></button>
+        <button id="redoBtn" class="icon-btn lg" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><i data-icon="redo"></i></button>
+        <button id="previewBtn" class="btn btn-ghost">Preview</button>
+        <button id="exportBtn" class="btn btn-accent btn-export">Export <i data-icon="arrowUpRight"></i></button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Tool rail -->
+      <nav class="toolbar" aria-label="Tools">
+        <button class="tool is-active" data-tool="select" title="Select (V)" aria-label="Select tool"><i data-icon="cursor"></i></button>
+        <button class="tool" data-tool="pen" title="Pen — draw freehand (P)" aria-label="Pen tool"><i data-icon="pencil"></i></button>
+        <button class="tool" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle tool"><i data-icon="square"></i></button>
+        <button class="tool" data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse tool"><i data-icon="circle"></i></button>
+        <button class="tool" data-tool="text" title="Text (T)" aria-label="Text tool"><i data-icon="type"></i></button>
+        <button class="tool" data-tool="hand" title="Hand — pan the stage (H)" aria-label="Hand tool"><i data-icon="hand"></i></button>
+        <button class="tool" id="importBtn" title="Import SVG or image (Ctrl+I)" aria-label="Import"><i data-icon="download"></i></button>
+        <div class="tool-spacer"></div>
+        <label class="tool-color" title="Fill color for new shapes">
+          <input type="color" id="fillPick" value="#ff896c" aria-label="Fill color for new shapes">
+          <span id="fillSwatch"></span>
+        </label>
+        <button class="tool" id="helpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><i data-icon="question"></i></button>
+      </nav>
+
+      <!-- Left panel: layers / assets -->
+      <aside class="panel left-panel">
+        <div class="panel-tabs" role="tablist">
+          <button class="tab is-active" role="tab" data-ltab="layers">Layers</button>
+          <button class="tab" role="tab" data-ltab="assets">Assets</button>
+          <button class="icon-btn add-btn" id="addMenuBtn" title="Add object" aria-label="Add object"><i data-icon="plus"></i></button>
+        </div>
+
+        <div class="ltab-body" id="layersTab">
+          <button class="section-head" id="sceneToggle" aria-expanded="true">
+            <span>Scene 01</span><i data-icon="chevronDown"></i>
+          </button>
+          <div id="layerList" class="layer-list"></div>
+        </div>
+
+        <div class="ltab-body hidden" id="assetsTab"></div>
+
+        <div class="onboard" id="onboard">
+          <div class="onboard-head">
+            <span class="eyebrow sm">Your first animation</span>
+            <button class="icon-btn xs" id="onboardClose" title="Hide" aria-label="Hide getting started"><i data-icon="x"></i></button>
+          </div>
+          <ol class="onboard-steps" id="onboardSteps"></ol>
+        </div>
+      </aside>
+
+      <!-- Canvas -->
+      <section class="canvas-area">
+        <div class="canvas-head">
+          <span class="scene-name">Scene 01</span>
+          <span id="stageDims" class="mono dim">1920 × 1080</span>
+          <span class="autokey-flag" id="autokeyFlag"><span class="rec"></span>Auto key</span>
+          <button id="zoomBtn" class="btn btn-ghost sm zoom-btn"><span id="zoomLabel">Fit 42%</span> <i data-icon="chevronDown"></i></button>
+        </div>
+        <div id="viewport" class="viewport" data-tool="select">
+          <div id="stageHolder" class="stage-holder">
+            <span class="stage-label">Scene 01</span>
+            <div class="stage-frame" id="stageFrame">
+              <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="stageEmpty" class="stage-empty">
+                <span class="stage-empty-plus"><i data-icon="plus"></i></span>
+                <h3>Your first frame starts here</h3>
+                <p>Draw a shape, add text, or bring your artwork in.</p>
+                <button class="btn btn-accent" id="emptyAddBtn"><i data-icon="plus"></i> Add a shape</button>
+                <small>or drop an SVG or image onto the stage</small>
+              </div>
+            </div>
+            <p id="stageHint" class="stage-hint"></p>
+          </div>
+          <div id="dropHint" class="drop-hint hidden"><span><i data-icon="download"></i> Drop to import</span></div>
+        </div>
+      </section>
+
+      <!-- Right panel: properties -->
+      <aside class="panel right-panel" id="propsPanel" aria-label="Properties"></aside>
+    </div>
+
+    <!-- Timeline -->
+    <section class="timeline" id="timeline" aria-label="Timeline">
+      <div class="tl-resize" id="tlResize" title="Drag to resize"></div>
+      <div class="tl-bar">
+        <div class="tl-bar-left">
+          <span class="tl-title">Timeline</span>
+          <div class="select ghost">
+            <select id="tlMode" aria-label="Timeline view">
+              <option value="dope">Dope sheet</option>
+              <option value="graph" disabled>Graph editor (soon)</option>
+            </select>
+          </div>
+        </div>
+        <span id="timecode" class="timecode" title="Current time (HH:MM:SS:FF)">00:00:00:00</span>
+        <div class="transport">
+          <button class="icon-btn lg" id="prevKeyBtn" title="Previous keyframe (Shift+,)" aria-label="Previous keyframe"><i data-icon="skipBack"></i></button>
+          <button class="icon-btn lg play" id="playBtn" title="Play / Pause (Space)" aria-label="Play"><i data-icon="play"></i></button>
+          <button class="icon-btn lg" id="nextKeyBtn" title="Next keyframe (Shift+.)" aria-label="Next keyframe"><i data-icon="skipFwd"></i></button>
+          <button class="icon-btn lg" id="loopBtn" title="Loop playback (L)" aria-label="Loop"><i data-icon="loop"></i></button>
+        </div>
+        <div class="tl-bar-right">
+          <button class="chip-btn" id="autoKeyBtn" title="Auto key: record a keyframe whenever you change a property">Auto key <b id="autoKeyState">OFF</b></button>
+          <div class="select ghost">
+            <select id="tlFps" aria-label="Frame rate">
+              <option value="12">12 fps</option>
+              <option value="24">24 fps</option>
+              <option value="25">25 fps</option>
+              <option value="30">30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+          <div class="tl-zoom">
+            <button class="icon-btn xs" id="tlZoomOut" aria-label="Zoom timeline out"><i data-icon="minus"></i></button>
+            <input type="range" id="tlZoom" min="40" max="1200" value="300" aria-label="Timeline zoom">
+            <button class="icon-btn xs" id="tlZoomIn" aria-label="Zoom timeline in"><i data-icon="plus"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="tl-scroll" id="tlScroll">
+        <div class="tl-content" id="tlContent"></div>
+      </div>
+      <span class="work-area" id="workArea">Work area: 0s – 5s</span>
+    </section>
+
+    <!-- Status bar -->
+    <footer class="statusbar">
+      <span class="save-state" id="saveState"><span class="dot"></span><span id="saveText">All changes saved</span></span>
+      <span class="powered">Powered by Anime.js</span>
+      <span class="status-links">
+        <button class="link-btn" id="shortcutsLink">Shortcuts <span class="kbd-q">?</span></button>
+        <button class="link-btn" id="helpLink">Help <i data-icon="arrowUpRight"></i></button>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Preview overlay -->
+  <div id="preview" class="preview hidden" role="dialog" aria-modal="true" aria-label="Preview">
+    <div class="preview-top">
+      <span class="preview-title" id="previewTitle">Untitled animation</span>
+      <span class="timecode" id="previewTime">00:00:00:00</span>
+      <button class="icon-btn lg" id="previewClose" title="Close (Esc)" aria-label="Close preview"><i data-icon="x"></i></button>
+    </div>
+    <div class="preview-stage" id="previewStage">
+      <svg id="previewSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="preview-bar">
+      <button class="icon-btn lg play" id="previewPlay" aria-label="Pause"><i data-icon="pause"></i></button>
+      <div class="preview-progress"><span id="previewProgress"></span></div>
+      <span class="hint">Space to pause · Esc to close · loops</span>
+    </div>
+  </div>
+
+  <dialog id="dialog" class="dialog"></dialog>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <input type="file" id="fileInput" accept="image/*,.svg" multiple hidden>
+  <input type="file" id="openInput" accept=".json,application/json" hidden>
+
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
