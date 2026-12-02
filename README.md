@@ -27,6 +27,24 @@ Then open <http://localhost:8000>. On Windows the command may be `python -m http
 
 Each object is drawn as `translate(position + pivot) rotate skewY skewX scale translate(-pivot)`. The pivot is measured from the object's position. Each skew is a pure shear, so skewing never changes an object's area. Strokes are transformed together with the shape.
 
+## Example: Euclid's proof
+
+[examples/pythagoras-euclid.json](examples/pythagoras-euclid.json) is a 47 s, 1080 x 1920 remake of "Pythagorean theorem: Euclid's proof reimagined".
+
+1. Run the app and click **Create project** (any settings).
+2. Choose **File > Open project...** (`Ctrl+O`) and pick `examples/pythagoras-euclid.json`. This replaces the autosaved project, so save a copy of yours first.
+3. Press `Space` to play, or click **Preview**.
+
+| Time | What happens |
+| --- | --- |
+| 00:00-00:20 | The triangle, the squares a² and b², the outline square c² and the labels appear |
+| 00:21-00:24 | Both squares shear into parallelograms |
+| 00:25-00:28 | The parallelograms rotate 90° towards c² |
+| 00:29-00:32 | They shear again into two rectangles that fill c² exactly |
+| 00:33-00:47 | Conclusion: a² + b² = c² |
+
+The triangle is a 3-4-5 triangle (270, 360, 450 px). Each shaded square has its position on the end of the hypotenuse, so one fixed pivot serves the shear, the rotation and the second shear. Only rotation and skew change its shape, so its area stays the same on every frame.
+
 ## Project files
 
 **File › Save a copy (.json)** downloads the project and **File › Open project…** loads it again. Projects saved by earlier versions still load; missing fields get default values.

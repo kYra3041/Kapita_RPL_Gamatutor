@@ -1,0 +1,917 @@
+{
+ "app": "gamatutor",
+ "version": 1,
+ "project": {
+  "version": 1,
+  "name": "Pythagorean theorem: Euclid's proof reimagined",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "dur": 47,
+  "bg": "#0F1115",
+  "bgMode": "solid",
+  "objects": [
+   {
+    "id": "sqA",
+    "type": "polygon",
+    "name": "Square a²",
+    "visible": true,
+    "fill": "#22D3EE",
+    "w": 270,
+    "h": 270,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      315,
+      820
+     ],
+     "scale": 1,
+     "rotation": -53.13010235415598,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [
+      {
+       "t": 25,
+       "v": -53.13010235415598,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 28,
+       "v": 36.86989764584402,
+       "e": "easeInOutSine"
+      }
+     ],
+     "skew": [
+      {
+       "t": 21,
+       "v": [
+        0,
+        0
+       ],
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 24,
+       "v": [
+        0,
+        53.13010235415598
+       ],
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 29,
+       "v": [
+        0,
+        53.13010235415598
+       ],
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 32,
+       "v": [
+        -25.64100582430528,
+        53.13010235415598
+       ],
+       "e": "easeInOutSine"
+      }
+     ],
+     "opacity": [
+      {
+       "t": 6,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 8,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "stroke": "#FFFFFF",
+    "strokeWidth": 0,
+    "fillOpacity": 0.55,
+    "noFill": false,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      270,
+      0
+     ],
+     [
+      270,
+      -270
+     ],
+     [
+      0,
+      -270
+     ]
+    ]
+   },
+   {
+    "id": "sqB",
+    "type": "polygon",
+    "name": "Square b²",
+    "visible": true,
+    "fill": "#4F7CFF",
+    "w": 360,
+    "h": 360,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      765,
+      820
+     ],
+     "scale": 1,
+     "rotation": -143.13010235415598,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [
+      {
+       "t": 25,
+       "v": -143.13010235415598,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 28,
+       "v": -233.13010235415598,
+       "e": "easeInOutSine"
+      }
+     ],
+     "skew": [
+      {
+       "t": 21,
+       "v": [
+        0,
+        0
+       ],
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 24,
+       "v": [
+        0,
+        -36.86989764584402
+       ],
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 29,
+       "v": [
+        0,
+        -36.86989764584402
+       ],
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 32,
+       "v": [
+        25.64100582430528,
+        -36.86989764584402
+       ],
+       "e": "easeInOutSine"
+      }
+     ],
+     "opacity": [
+      {
+       "t": 9.5,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 11.5,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "stroke": "#FFFFFF",
+    "strokeWidth": 0,
+    "fillOpacity": 0.55,
+    "noFill": false,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      360,
+      0
+     ],
+     [
+      360,
+      360
+     ],
+     [
+      0,
+      360
+     ]
+    ]
+   },
+   {
+    "id": "tri",
+    "type": "polygon",
+    "name": "Triangle",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 450,
+    "h": 216,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      315,
+      820
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 2.5,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "stroke": "#FFFFFF",
+    "strokeWidth": 5,
+    "fillOpacity": 1,
+    "noFill": true,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      162,
+      -216
+     ],
+     [
+      450,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "sqC",
+    "type": "polygon",
+    "name": "Square c² outline",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 450,
+    "h": 450,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      315,
+      820
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 13.5,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 15.5,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "stroke": "#FFFFFF",
+    "strokeWidth": 5,
+    "fillOpacity": 1,
+    "noFill": true,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      450,
+      0
+     ],
+     [
+      450,
+      450
+     ],
+     [
+      0,
+      450
+     ]
+    ]
+   },
+   {
+    "id": "la",
+    "type": "text",
+    "name": "Label a",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      420,
+      731
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 3,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 4,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "a",
+    "fontSize": 44
+   },
+   {
+    "id": "lb",
+    "type": "text",
+    "name": "Label b",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      602,
+      737
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 3.5,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 4.5,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "b",
+    "fontSize": 44
+   },
+   {
+    "id": "lc",
+    "type": "text",
+    "name": "Label c",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      531,
+      790
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 4,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 5,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "c",
+    "fontSize": 44
+   },
+   {
+    "id": "la2",
+    "type": "text",
+    "name": "Label a²",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      288,
+      631
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [
+      {
+       "t": 20.8,
+       "v": [
+        288,
+        631
+       ],
+       "e": "hold"
+      },
+      {
+       "t": 32,
+       "v": [
+        396,
+        1045
+       ],
+       "e": "easeInOutSine"
+      }
+     ],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 7.5,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 9,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20.8,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 32,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 33,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "a²",
+    "fontSize": 60
+   },
+   {
+    "id": "lb2",
+    "type": "text",
+    "name": "Label b²",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      729,
+      568
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [
+      {
+       "t": 20.8,
+       "v": [
+        729,
+        568
+       ],
+       "e": "hold"
+      },
+      {
+       "t": 32,
+       "v": [
+        621,
+        1045
+       ],
+       "e": "easeInOutSine"
+      }
+     ],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 11,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 12.5,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20.8,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 32,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 33,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "b²",
+    "fontSize": 60
+   },
+   {
+    "id": "lc2",
+    "type": "text",
+    "name": "Label c²",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      540,
+      1045
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 15,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 16.5,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 19,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20,
+       "v": 0,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "c²",
+    "fontSize": 60
+   },
+   {
+    "id": "end",
+    "type": "text",
+    "name": "Conclusion",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      540,
+      1520
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [
+      {
+       "t": 33,
+       "v": [
+        540,
+        1560
+       ],
+       "e": "easeOutCubic"
+      },
+      {
+       "t": 35,
+       "v": [
+        540,
+        1520
+       ],
+       "e": "easeInOutSine"
+      }
+     ],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 33,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 35,
+       "v": 1,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "a² + b² = c²",
+    "fontSize": 104
+   },
+   {
+    "id": "title",
+    "type": "text",
+    "name": "Title",
+    "visible": true,
+    "fill": "#FFFFFF",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      540,
+      150
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 0,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 1.2,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 21,
+       "v": 0,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "Pythagorean Theorem",
+    "fontSize": 84
+   },
+   {
+    "id": "subtitle",
+    "type": "text",
+    "name": "Subtitle",
+    "visible": true,
+    "fill": "#C9CED8",
+    "w": 0,
+    "h": 0,
+    "ease": "easeInOutSine",
+    "pivot": [
+     0,
+     0
+    ],
+    "base": {
+     "position": [
+      540,
+      240
+     ],
+     "scale": 1,
+     "rotation": 0,
+     "skew": [
+      0,
+      0
+     ],
+     "opacity": 1
+    },
+    "keys": {
+     "position": [],
+     "scale": [],
+     "rotation": [],
+     "skew": [],
+     "opacity": [
+      {
+       "t": 0.4,
+       "v": 0,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 1.6,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 20,
+       "v": 1,
+       "e": "easeInOutSine"
+      },
+      {
+       "t": 21,
+       "v": 0,
+       "e": "easeInOutSine"
+      }
+     ]
+    },
+    "text": "Visual Proof",
+    "fontSize": 48
+   }
+  ],
+  "assets": [],
+  "counters": {
+   "polygon": 4,
+   "text": 9
+  }
+ }
+}
