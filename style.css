@@ -668,3 +668,73 @@ kbd.k { display: inline-block; font-family: var(--mono); font-size: 12px; backgr
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- Cloud: accounts and cloud projects (js/cloud.js) ---------- */
+.avatar {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none;
+  background: var(--lilac); color: #1b1630; font-size: 13px; font-weight: 600; letter-spacing: .02em;
+}
+.account-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; margin-right: 6px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--text-2);
+  cursor: pointer; font-size: 14px; transition: background .15s, border-color .15s, color .15s;
+}
+.account-btn:hover, .account-btn.open { background: var(--bg-4); color: var(--text); }
+.account-btn .i { width: 16px; height: 16px; }
+.account-btn.signed-in { padding: 0; width: 40px; justify-content: center; border-color: transparent; }
+.account-btn.signed-in:hover .avatar, .account-btn.signed-in.open .avatar { box-shadow: 0 0 0 3px var(--accent-soft-2); }
+
+.tb-status { display: flex; align-items: center; gap: 10px; }
+.cloud-state {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 6px; border: none; border-radius: var(--r-sm);
+  background: none; color: var(--text-3); font-size: 12px; cursor: pointer;
+}
+.cloud-state .i { width: 13px; height: 13px; }
+.cloud-state:hover:not(:disabled) { background: var(--bg-4); color: var(--text); }
+.cloud-state.ok .i { color: var(--ok); }
+.cloud-state.dirty, .cloud-state.off { color: var(--accent); }
+.cloud-state.busy { cursor: default; }
+.cloud-state.busy .i { animation: cloudPulse 1s ease-in-out infinite alternate; }
+@keyframes cloudPulse { from { opacity: 1; } to { opacity: .3; } }
+
+.setup-account {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 8px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-1);
+}
+.setup-account:empty { display: none; }
+.setup-account-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); flex: none; }
+.setup-account-icon .i { width: 16px; height: 16px; }
+.setup-account-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.setup-account-text strong { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setup-account-text small { color: var(--text-3); font-size: 13px; }
+.setup-account .link-btn { font-size: 13px; }
+
+.dialog.wide { width: min(720px, calc(100vw - 40px)); }
+.auth-form .dlg-body { display: flex; flex-direction: column; gap: 16px; }
+.auth-lead { color: var(--text-2); font-size: 14px; margin-bottom: 4px; }
+.auth-form .field > label { font-size: 14px; }
+.auth-form .input { height: 46px; }
+.auth-error { color: var(--danger); font-size: 14px; }
+.auth-error:empty { display: none; }
+.seg { display: flex; padding: 3px; gap: 3px; background: var(--bg-0); border: 1px solid var(--line-2); border-radius: var(--r); }
+.seg button {
+  flex: 1; height: 34px; border: none; border-radius: var(--r-sm); background: none; color: var(--text-2);
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-selected="true"] { background: var(--bg-4); color: var(--text); }
+
+.cloud-list { display: flex; flex-direction: column; gap: 8px; }
+.cloud-row {
+  display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-1);
+}
+.cloud-row-main { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.cloud-row-main strong { color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cloud-row-main small { color: var(--text-3); font-size: 12px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cloud-tag {
+  display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; vertical-align: 2px;
+  background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 500;
+}
+.cloud-empty { color: var(--text-2); padding: 8px 0; }
+.cloud-list .icon-btn:hover { color: var(--danger); }

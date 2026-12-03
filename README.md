@@ -1,6 +1,6 @@
 # gamatutor — Animation Studio
 
-A browser-based 2D animation editor (a Gamatutor remake for a Gen-Z audience), written in plain HTML, CSS and JavaScript. You draw objects on a stage, animate them with keyframes on a timeline, and export the result as a video, a web page or an SVG. There is no backend and no build step, and projects stay in your browser or in files you save. Playback uses [Anime.js](https://animejs.com/) from a CDN.
+A browser-based 2D animation editor (a Gamatutor remake for a Gen-Z audience), written in plain HTML, CSS and JavaScript. You draw objects on a stage, animate them with keyframes on a timeline, and export the result as a video, a web page or an SVG. There is no build step. Projects stay in your browser or in files you save, and if you sign in they can also be saved to the optional [gamatutor server](server/README.md). Playback uses [Anime.js](https://animejs.com/) from a CDN.
 
 ## Run it
 
@@ -20,6 +20,7 @@ Run it from the project folder, then open <http://localhost:8000>. On Windows th
 - Dope-sheet timeline with keyframes, easing presets, auto key, looping and zoom
 - Layers (rename, hide, reorder), duplicate, undo and redo
 - Autosave in the browser; save and open projects as `.json`
+- Optional accounts: save projects to the server, open them from any browser, and go back to any saved version
 - Preview
 - Export to video (`.webm`), self-contained animated HTML, or SVG (current frame)
 - Keyboard shortcuts (press `?` in the editor)
@@ -60,3 +61,46 @@ Choose **Export > Video (.webm)** (also under **File**). Each frame is drawn fro
 ## Project files
 
 **File › Save a copy (.json)** downloads the project and **File › Open project…** loads it again. Projects saved by earlier versions still load; missing fields get default values.
+
+## Cloud saves (optional)
+
+To save projects on a server, also start the backend in a second terminal (needs Node.js 22.13 or newer):
+
+```sh
+cd server
+npm run seed     # optional: sample accounts, all with the password gamatutor123
+npm start        # http://localhost:3000
+```
+
+Then click **Sign in** on the start screen or in the editor's top bar.
+
+- **Save to cloud** (`Ctrl+S` while signed in, or **File › Save to cloud**) saves the project as a new version. The first save creates the cloud project.
+- The status next to "Saved just now" shows whether the open project is in the cloud and has unsaved changes. Click it to save, or to see the version history once everything is saved.
+- **File › Open from cloud…** lists your cloud projects, where you can open or delete them. **File › Version history…** opens any earlier version. Saving it makes it the newest version, and nothing is overwritten.
+- If the project was saved from another tab or device in the meantime, you are asked whether to open that version or save yours as the newest.
+- While signed in, the editor records which features you use (opening a project, preview, each export) for the [usage analytics](server/README.md#analytics).
+
+Signed out, or with no server running, the editor works exactly as before. The server address is set in `index.html` (`<meta name="gamatutor-api">`). See [server/README.md](server/README.md) for the API, database and analytics.
+
+## Code layout
+
+The editor is plain scripts in [js/](js/), loaded in order by `index.html`. They share one global scope, so there is still no build step.
+
+| File | What it does |
+| --- | --- |
+| `runtime.js` | Easings, keyframe interpolation and drawing (also embedded into the HTML export) |
+| `helpers.js` | Small helpers and the icon set |
+| `state.js` | Project state, undo/redo and browser autosave |
+| `setup.js` | The start screen |
+| `stage.js` | The stage: view, tools, selection, object model |
+| `layers.js` | Layers and assets panel, onboarding, image import |
+| `properties.js` | The properties panel |
+| `timeline.js` | Timeline and playback |
+| `menus.js` | Menus, dialogs and toasts |
+| `export.js` | JSON, SVG, HTML and video export, opening project files |
+| `preview.js` | The preview overlay |
+| `api.js` | HTTP client for the server and the login session |
+| `cloud.js` | Accounts, cloud save and open, version history, usage events |
+| `boot.js` | Keyboard shortcuts and start-up |
+
+A file may only use things from files above it while it loads. Inside functions, which run after everything has loaded, anything can be used.

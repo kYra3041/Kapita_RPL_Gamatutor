@@ -1,0 +1,5 @@
+# Local SQLite database (created by npm start / npm run seed)
+data/
+# Output of npm run analytics -- --out ...
+reports/
+node_modules/
